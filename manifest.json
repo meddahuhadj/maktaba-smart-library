@@ -1,0 +1,18 @@
+{
+  "name": "المكتبة الذكية — فهرسة الكتب",
+  "short_name": "المكتبة الذكية",
+  "description": "تطبيق فهرسة وإدارة مكتبة عامة يعمل دون إنترنت: كتب، نسخ، ملصقات، بحث عربي، ونسخ احتياطي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f1e7",
+  "theme_color": "#8a4b1c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

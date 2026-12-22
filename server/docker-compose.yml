@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: maktaba
+      POSTGRES_USER: maktaba
+      POSTGRES_PASSWORD: maktaba
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://maktaba:maktaba@db:5432/maktaba
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: change-me-please
+      COVER_DIR: /data/covers
+      COOKIE_SECURE: "false"
+      SESSION_DAYS: "7"
+    volumes:
+      - covers:/data/covers
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  covers:

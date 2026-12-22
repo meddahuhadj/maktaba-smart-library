@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8a4b1c">
+<title>المكتبة الذكية</title>
+<style>
+  :root {
+    --bg: #f7f1e7; --surface: #fffaf2; --surface-2: #f0e4d3; --text: #2a1f17;
+    --muted: #7c6a58; --border: #e4d5c1; --primary: #9a5b2d; --primary-strong: #7d4420;
+    --primary-soft: #f1e0cd; --on-primary: #fff8ef; --ok: #2f7d4f; --ok-soft: #e0f0e5;
+    --warn: #a86a12; --warn-soft: #f8ecd2; --danger: #b3402f; --danger-soft: #f7dfda;
+    --info: #2f5f8a; --info-soft: #dfe9f2; --radius: 16px; --radius-sm: 10px;
+    --shadow: 0 10px 30px rgba(74, 47, 24, .12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17120e; --surface: #211a14; --surface-2: #2b2219; --text: #f4eadf;
+      --muted: #b6a28e; --border: #3b2e23; --primary: #d99a63; --primary-strong: #eab183;
+      --primary-soft: #3a2a1c; --on-primary: #2a1a0d; --ok: #86c9a1; --ok-soft: #1d3227;
+      --warn: #e0b05e; --warn-soft: #382b17; --danger: #e58b7a; --danger-soft: #3d211c;
+      --info: #8fb8dd; --info-soft: #1c2a38; --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Cairo', system-ui, sans-serif;
+    font-size: 15px; line-height: 1.5;
+  }
+  a { color: var(--primary); }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+  }
+  .brand { display: flex; gap: 10px; align-items: center; }
+  .brand .logo { font-size: 26px; }
+  .brand strong { display: block; font-size: 16px; }
+  .brand small { color: var(--muted); font-size: 12px; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+  .hero { text-align: center; padding: 18px 0 8px; }
+  .hero h1 { margin: 0 0 6px; font-size: clamp(24px, 4vw, 34px); }
+  .hero p { margin: 0 0 18px; color: var(--muted); }
+  .searchbar { display: flex; gap: 8px; max-width: 720px; margin: 0 auto; flex-wrap: wrap; }
+  .searchbar input[type=search] {
+    flex: 1; min-width: 200px; min-height: 46px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 0 14px; font: inherit;
+  }
+  select, input[type=text], input[type=password] {
+    min-height: 42px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); padding: 0 12px; font: inherit;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 42px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
+    text-decoration: none; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); }
+  .btn.primary { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--primary); }
+  .btn.sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  .btn.danger { color: var(--danger); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-top: 22px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 8px rgba(74, 47, 24, .05);
+  }
+  .cover {
+    height: 150px; background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 30px; font-weight: 800; overflow: hidden;
+  }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card-body h3 { margin: 0; font-size: 15.5px; line-height: 1.35; }
+  .authors { color: var(--muted); font-size: 12.5px; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted); font-size: 11.5px; font-weight: 600;
+  }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); }
+  .chip.danger { background: var(--danger-soft); color: var(--danger); }
+  .chip.info { background: var(--info-soft); color: var(--info); }
+  .chip.primary { background: var(--primary-soft); color: var(--primary); }
+  .status-row { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .tiny { font-size: 11.5px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .section { margin-top: 28px; }
+  .section h2 { font-size: 18px; margin: 0 0 10px; }
+  .account-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .item:last-child { border-bottom: 0; }
+  .item .grow { flex: 1; min-width: 0; }
+  .item-title { font-weight: 600; }
+  .empty { text-align: center; color: var(--muted); padding: 24px 10px; }
+  .modal-root { position: fixed; inset: 0; z-index: 50; display: none; }
+  .modal-root.open { display: block; }
+  .modal-backdrop { position: absolute; inset: 0; background: rgba(20, 12, 6, .5); }
+  .modal {
+    position: relative; max-width: 640px; margin: 6vh auto 0; background: var(--surface);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px;
+    max-height: 86vh; overflow: auto; border: 1px solid var(--border);
+  }
+  .modal h2 { margin: 0 0 12px; font-size: 19px; }
+  .modal .close { position: absolute; top: 10px; inset-inline-end: 12px; }
+  .meta-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 12px 0; font-size: 13.5px; }
+  .meta-list dt { color: var(--muted); }
+  .meta-list dd { margin: 0; }
+  .toast-root { position: fixed; bottom: 20px; inset-inline: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 80; pointer-events: none; }
+  .toast { background: #2a1f17; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13.5px; max-width: 90vw; }
+  .toast.error { background: var(--danger); }
+  .toast.success { background: var(--ok); }
+  .hidden { display: none !important; }
+  .summary-text { white-space: pre-line; font-size: 13.5px; color: var(--text); }
+  form.stack { display: flex; flex-direction: column; gap: 10px; }
+  form.stack label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">📚</span>
+    <div><strong id="brandName">المكتبة الذكية</strong><small id="brandTag"></small></div>
+  </div>
+  <div class="actions">
+    <select id="langSel" aria-label="Language">
+      <option value="ar">العربية</option>
+      <option value="fr">Français</option>
+      <option value="en">English</option>
+    </select>
+    <button class="btn" id="accountBtn" type="button"></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 id="heroTitle"></h1>
+    <p id="heroSubtitle"></p>
+    <div class="searchbar">
+      <input id="q" type="search" autocomplete="off">
+      <select id="langFilter"></select>
+      <button class="btn primary" id="searchBtn" type="button"></button>
+    </div>
+  </section>
+
+  <section id="accountSection" class="section hidden"></section>
+  <section id="resultsSection" class="section">
+    <div class="row-between">
+      <h2 id="resultsTitle"></h2>
+      <span id="resultsCount" class="small muted"></span>
+    </div>
+    <div id="results" class="grid"></div>
+  </section>
+</main>
+
+<div id="modalRoot" class="modal-root" aria-hidden="true"></div>
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+<script>
+'use strict';
+const LANG_META = { ar: { dir: 'rtl', locale: 'ar-DZ' }, fr: { dir: 'ltr', locale: 'fr-FR' }, en: { dir: 'ltr', locale: 'en-GB' } };
+const T = {
+  appName: { ar: 'المكتبة الذكية', fr: 'Bibliothèque intelligente', en: 'Smart Library' },
+  tagline: { ar: 'فضاء القراء', fr: 'Espace lecteurs', en: 'Reader space' },
+  search_title: { ar: 'ابحث عن كتاب', fr: 'Recherchez un ouvrage', en: 'Find a book' },
+  search_subtitle: { ar: 'العنوان، المؤلف، ISBN… ثم تحقق من التوفر واحجز.', fr: 'Titre, auteur, ISBN… puis vérifiez la disponibilité et réservez.', en: 'Title, author, ISBN… then check availability and reserve.' },
+  search_ph: { ar: 'عنوان، مؤلف، ISBN…', fr: 'Titre, auteur, ISBN…', en: 'Title, author, ISBN…' },
+  search_btn: { ar: 'بحث', fr: 'Rechercher', en: 'Search' },
+  all_languages: { ar: 'كل اللغات', fr: 'Toutes les langues', en: 'All languages' },
+  lang_ar: { ar: 'العربية', fr: 'Arabe', en: 'Arabic' },
+  lang_fr: { ar: 'الفرنسية', fr: 'Français', en: 'French' },
+  lang_en: { ar: 'الإنجليزية', fr: 'Anglais', en: 'English' },
+  lang_other: { ar: 'أخرى', fr: 'Autre', en: 'Other' },
+  results: { ar: 'النتائج', fr: 'Résultats', en: 'Results' },
+  available_n: { ar: '{n} متاح', fr: '{n} disponible(s)', en: '{n} available' },
+  all_loaned: { ar: 'كل النسخ معارة', fr: 'Tous empruntés', en: 'All on loan' },
+  no_copies: { ar: 'لا نسخ', fr: 'Aucun exemplaire', en: 'No copies' },
+  copies_n: { ar: '{n} نسخة', fr: '{n} exemplaire(s)', en: '{n} copy(ies)' },
+  queue_n: { ar: '{n} في طابور الحجز', fr: '{n} en file de réservation', en: '{n} in the reservation queue' },
+  details: { ar: 'التفاصيل', fr: 'Détails', en: 'Details' },
+  reserve: { ar: 'حجز', fr: 'Réserver', en: 'Reserve' },
+  reserved: { ar: 'محجوز', fr: 'Réservé', en: 'Reserved' },
+  login_to_reserve: { ar: 'سجّل الدخول للحجز', fr: 'Connectez-vous pour réserver', en: 'Sign in to reserve' },
+  login: { ar: 'دخول', fr: 'Se connecter', en: 'Sign in' },
+  logout: { ar: 'خروج', fr: 'Déconnexion', en: 'Sign out' },
+  login_title: { ar: 'دخول القارئ', fr: 'Connexion lecteur', en: 'Reader sign-in' },
+  username: { ar: 'اسم المستخدم', fr: 'Identifiant', en: 'Username' },
+  password: { ar: 'كلمة المرور', fr: 'Mot de passe', en: 'Password' },
+  cancel: { ar: 'إلغاء', fr: 'Annuler', en: 'Cancel' },
+  close: { ar: 'إغلاق', fr: 'Fermer', en: 'Close' },
+  welcome: { ar: 'مرحباً، {name}', fr: 'Bonjour {name}', en: 'Hello {name}' },
+  account: { ar: 'حسابي', fr: 'Mon compte', en: 'My account' },
+  my_loans: { ar: 'إعاراتي', fr: 'Mes prêts', en: 'My loans' },
+  my_reservations: { ar: 'حجوزاتي', fr: 'Mes réservations', en: 'My reservations' },
+  no_loans: { ar: 'لا توجد إعارات جارية.', fr: 'Aucun prêt en cours.', en: 'No active loans.' },
+  no_reservations: { ar: 'لا توجد حجوزات.', fr: 'Aucune réservation.', en: 'No reservations.' },
+  due_on: { ar: 'الإرجاع: {date}', fr: 'Échéance : {date}', en: 'Due: {date}' },
+  overdue: { ar: 'متأخر', fr: 'En retard', en: 'Overdue' },
+  status_pending: { ar: 'في الانتظار', fr: 'En attente', en: 'Pending' },
+  status_ready: { ar: 'جاهز للاستلام', fr: 'Prêt à retirer', en: 'Ready' },
+  status_fulfilled: { ar: 'مُنجز', fr: 'Converti en prêt', en: 'Fulfilled' },
+  status_cancelled: { ar: 'ملغى', fr: 'Annulé', en: 'Cancelled' },
+  queue_pos: { ar: 'الموقع {n}', fr: 'Position {n}', en: 'Position {n}' },
+  cancel_reservation: { ar: 'إلغاء الحجز', fr: 'Annuler la réservation', en: 'Cancel reservation' },
+  cancel_confirm: { ar: 'إلغاء حجز «{title}»؟', fr: 'Annuler la réservation de « {title} » ?', en: 'Cancel the reservation of “{title}”?' },
+  reservation_ok: { ar: 'تم تسجيل الحجز.', fr: 'Réservation enregistrée.', en: 'Reservation recorded.' },
+  reservation_cancelled: { ar: 'أُلغي الحجز.', fr: 'Réservation annulée.', en: 'Reservation cancelled.' },
+  reservation_exists: { ar: 'لديك حجز نشط لهذا الكتاب.', fr: 'Vous avez déjà une réservation active pour ce livre.', en: 'You already have an active reservation for this book.' },
+  reservation_limit: { ar: 'بلغت الحد الأقصى للحجوزات النشطة.', fr: 'Limite de réservations actives atteinte.', en: 'Active reservation limit reached.' },
+  not_member: { ar: 'هذا الحساب غير مرتبط بعضو.', fr: 'Ce compte n’est pas relié à un adhérent.', en: 'This account is not linked to a member.' },
+  login_error: { ar: 'بيانات الدخول غير صحيحة.', fr: 'Identifiants incorrects.', en: 'Wrong credentials.' },
+  error_generic: { ar: 'حدث خطأ. حاول مجدداً.', fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Try again.' },
+  no_results: { ar: 'لا نتائج.', fr: 'Aucun résultat.', en: 'No results.' },
+  loading: { ar: 'جارٍ التحميل…', fr: 'Chargement…', en: 'Loading…' },
+  publisher_year: { ar: '{publisher} · {year}', fr: '{publisher} · {year}', en: '{publisher} · {year}' },
+  summary: { ar: 'الملخص', fr: 'Résumé', en: 'Summary' },
+  subjects: { ar: 'المواضيع', fr: 'Sujets', en: 'Subjects' }
+};
+let lang = localStorage.getItem('portal_lang') || 'ar';
+if (!LANG_META[lang]) lang = 'ar';
+
+function t(key, params) {
+  const e = T[key];
+  let s = e ? (e[lang] || e.ar || e.en) : key;
+  if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined ? params[k] : m));
+  return s;
+}
+function fmtDate(v) {
+  if (!v) return '—';
+  try { return new Intl.DateTimeFormat(LANG_META[lang].locale, { dateStyle: 'medium' }).format(new Date(v)); }
+  catch { return String(v); }
+}
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+const state = { me: null, results: [], total: 0, query: '', language: '', detail: null, coverCache: {} };
+
+/* ---------- API ---------- */
+async function api(path, opts = {}) {
+  const res = await fetch('/api/v1' + path, Object.assign({ headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' }, opts));
+  if (res.status === 401) { const e = new Error('auth'); e.code = 'auth'; throw e; }
+  if (!res.ok) {
+    let detail = '';
+    try { detail = (await res.json()).detail || ''; } catch {}
+    const e = new Error(detail || 'http'); e.code = detail || 'http'; e.status = res.status; throw e;
+  }
+  try { return await res.json(); } catch { return null; }
+}
+function toast(msg, type = '') {
+  const root = document.getElementById('toastRoot');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+function errToast(e) {
+  const map = { already_reserved: 'reservation_exists', reservation_limit: 'reservation_limit', member_required: 'not_member', invalid_credentials: 'login_error', auth: 'login_error' };
+  toast(t(map[e && e.code] || 'error_generic'), 'error');
+}
+
+/* ---------- Rendu statique ---------- */
+function applyLang() {
+  const meta = LANG_META[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = meta.dir;
+  document.getElementById('langSel').value = lang;
+  document.getElementById('brandName').textContent = t('appName');
+  document.getElementById('brandTag').textContent = t('tagline');
+  document.getElementById('heroTitle').textContent = t('search_title');
+  document.getElementById('heroSubtitle').textContent = t('search_subtitle');
+  document.getElementById('q').placeholder = t('search_ph');
+  document.getElementById('searchBtn').textContent = t('search_btn');
+  document.getElementById('resultsTitle').textContent = t('results');
+  const lf = document.getElementById('langFilter');
+  lf.innerHTML = [['', t('all_languages')], ['ar', t('lang_ar')], ['fr', t('lang_fr')], ['en', t('lang_en')], ['other', t('lang_other')]]
+    .map(([v, label]) => `<option value="${v}" ${state.language === v ? 'selected' : ''}>${esc(label)}</option>`).join('');
+  document.title = t('appName');
+  renderHeader();
+  renderAccounts();
+  renderResults();
+  if (state.detail) renderDetail(state.detail);
+}
+
+function chipsFor(b) {
+  const chips = [];
+  if (b.year) chips.push(`<span class="chip">${esc(b.year)}</span>`);
+  if (b.language) chips.push(`<span class="chip">${esc(b.language === 'ar' ? t('lang_ar') : b.language === 'fr' ? t('lang_fr') : b.language === 'en' ? t('lang_en') : t('lang_other'))}</span>`);
+  if (b.copies) chips.push(`<span class="chip">${esc(t('copies_n', { n: b.copies }))}</span>`);
+  return `<div class="chips">${chips.join('')}</div>`;
+}
+function availabilityChip(b) {
+  if (b.available > 0) return `<span class="chip ok">${esc(t('available_n', { n: b.available }))}</span>`;
+  if (b.copies > 0) return `<span class="chip warn">${esc(t('all_loaned'))}</span>`;
+  return `<span class="chip">${esc(t('no_copies'))}</span>`;
+}
+function coverHTML(b) {
+  const initials = String(b.title || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('');
+  return `<div class="cover">${b.hasCover ? `<img loading="lazy" src="/api/v1/portal/books/${encodeURIComponent(b.id)}/cover" alt="">` : esc(initials || '?')}</div>`;
+}
+
+/* ---------- En-tête / compte ---------- */
+function renderHeader() {
+  const btn = document.getElementById('accountBtn');
+  if (state.me && state.me.member) {
+    btn.textContent = t('welcome', { name: state.me.member.name }) + ' · ' + t('logout');
+    btn.onclick = logout;
+  } else if (state.me) {
+    btn.textContent = state.me.user.username + ' · ' + t('logout');
+    btn.onclick = logout;
+  } else {
+    btn.textContent = t('login');
+    btn.onclick = openLogin;
+  }
+}
+function renderAccounts() {
+  const host = document.getElementById('accountSection');
+  if (!state.me || !state.me.member) { host.classList.add('hidden'); host.innerHTML = ''; return; }
+  host.classList.remove('hidden');
+  const me = state.me;
+  host.innerHTML = `<div class="account-card">
+    <div class="row-between">
+      <h2 style="margin:0">${esc(t('account'))} · ${esc(me.member.name)} <span class="chip mono">${esc(me.member.memberNo)}</span></h2>
+    </div>
+    <div class="section" style="margin-top:14px">
+      <h2>${esc(t('my_loans'))}</h2>
+      ${me.loans.length ? me.loans.map((l) => `<div class="item">
+        <div class="grow"><div class="item-title" dir="auto">${esc(l.bookTitle || '—')}</div>
+        <div class="tiny muted">${esc(t('due_on', { date: fmtDate(l.dueAt) }))}</div></div>
+        ${l.overdue ? `<span class="chip danger">${esc(t('overdue'))}</span>` : ''}
+      </div>`).join('') : `<div class="empty">${esc(t('no_loans'))}</div>`}
+    </div>
+    <div class="section" style="margin-top:14px">
+      <h2>${esc(t('my_reservations'))}</h2>
+      ${me.reservations.length ? me.reservations.map((r) => `<div class="item">
+        <div class="grow"><div class="item-title" dir="auto">${esc(r.bookTitle || '—')}</div>
+        <div class="tiny muted">${r.queuePos ? esc(t('queue_pos', { n: r.queuePos })) : ''}</div></div>
+        <span class="chip ${r.status === 'ready' ? 'ok' : 'info'}">${esc(t('status_' + r.status))}</span>
+        <button class="btn sm ghost" data-cancel-res="${esc(r.id)}" data-title="${esc(r.bookTitle || '')}" type="button">${esc(t('cancel_reservation'))}</button>
+      </div>`).join('') : `<div class="empty">${esc(t('no_reservations'))}</div>`}
+    </div>
+  </div>`;
+  host.querySelectorAll('[data-cancel-res]').forEach((b) => {
+    b.onclick = async () => {
+      if (!confirm(t('cancel_confirm', { title: b.dataset.title }))) return;
+      try {
+        await api('/portal/reservations/' + encodeURIComponent(b.dataset.cancelRes), { method: 'DELETE' });
+        await loadMe();
+        renderAccounts();
+        toast(t('reservation_cancelled'), 'success');
+      } catch (e) { errToast(e); }
+    };
+  });
+}
+
+/* ---------- Résultats ---------- */
+function renderResults() {
+  const host = document.getElementById('results');
+  const count = document.getElementById('resultsCount');
+  if (count) count.textContent = state.total ? String(state.total) : '';
+  if (!state.results.length) {
+    host.innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(t('no_results'))}</div>`;
+    return;
+  }
+  host.innerHTML = state.results.map((b) => `<article class="card">
+    ${coverHTML(b)}
+    <div class="card-body">
+      <h3 dir="auto">${esc(b.title || '—')}</h3>
+      <div class="authors" dir="auto">${esc((b.authors || []).join(' · '))}</div>
+      ${chipsFor(b)}
+      <div class="status-row">
+        ${availabilityChip(b)}
+        <button class="btn sm" data-open="${esc(b.id)}" type="button">${esc(t('details'))}</button>
+      </div>
+    </div>
+  </article>`).join('');
+  host.querySelectorAll('[data-open]').forEach((btn) => { btn.onclick = () => openDetail(btn.dataset.open); });
+}
+
+async function doSearch() {
+  const q = document.getElementById('q').value.trim();
+  state.query = q;
+  state.language = document.getElementById('langFilter').value;
+  try {
+    const params = new URLSearchParams({ limit: '60' });
+    if (q) params.set('q', q);
+    if (state.language) params.set('language', state.language);
+    const res = await api('/portal/search?' + params.toString());
+    state.results = res.items || [];
+    state.total = res.total || 0;
+  } catch (e) {
+    state.results = [];
+    state.total = 0;
+    if (e.code !== 'auth') errToast(e);
+  }
+  renderResults();
+}
+
+/* ---------- Détail ---------- */
+async function openDetail(id) {
+  try {
+    const b = await api('/portal/books/' + encodeURIComponent(id));
+    state.detail = b;
+    renderDetail(b);
+  } catch (e) { errToast(e); }
+}
+function renderDetail(b) {
+  const root = document.getElementById('modalRoot');
+  root.classList.add('open');
+  root.setAttribute('aria-hidden', 'false');
+  root.innerHTML = `<div class="modal-backdrop" data-close></div>
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="btn sm ghost close" data-close type="button">${esc(t('close'))}</button>
+      <h2 dir="auto">${esc(b.title || '—')}</h2>
+      <div class="authors" dir="auto">${esc((b.authors || []).join(' · '))}</div>
+      <div class="meta-list">
+        ${b.publisher ? `<dt>${esc(t('publisher_year', { publisher: b.publisher, year: b.year || '—' }))}</dt><dd></dd>` : (b.year ? `<dt>${esc(b.year)}</dt><dd></dd>` : '')}
+        ${b.ddc ? `<dt class="mono">${esc(b.ddc)}</dt><dd></dd>` : ''}
+        ${b.isbn ? `<dt class="mono">${esc(b.isbn)}</dt><dd></dd>` : ''}
+      </div>
+      <div class="row">
+        ${availabilityChip(b)}
+        ${b.queue ? `<span class="chip info">${esc(t('queue_n', { n: b.queue }))}</span>` : ''}
+      </div>
+      ${b.subjects && b.subjects.length ? `<h3 class="small">${esc(t('subjects'))}</h3><div class="chips">${b.subjects.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : ''}
+      ${b.summary ? `<h3 class="small">${esc(t('summary'))}</h3><div class="summary-text" dir="auto">${esc(b.summary)}</div>` : ''}
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="reserveBtn" type="button">${esc(state.me && state.me.member ? t('reserve') : t('login_to_reserve'))}</button>
+      </div>
+    </div>`;
+  root.querySelectorAll('[data-close]').forEach((el) => { el.onclick = closeModal; });
+  const reserveBtn = document.getElementById('reserveBtn');
+  if (reserveBtn) reserveBtn.onclick = () => reserve(b);
+}
+function closeModal() {
+  const root = document.getElementById('modalRoot');
+  root.classList.remove('open');
+  root.setAttribute('aria-hidden', 'true');
+  root.innerHTML = '';
+  state.detail = null;
+}
+async function reserve(b) {
+  if (!state.me || !state.me.member) { state.pendingReserve = b; openLogin(); return; }
+  try {
+    await api('/portal/reservations', { method: 'POST', body: JSON.stringify({ book_id: b.id }) });
+    toast(t('reservation_ok'), 'success');
+    closeModal();
+    await loadMe();
+    renderHeader();
+    renderAccounts();
+    await doSearch();
+  } catch (e) { errToast(e); }
+}
+
+/* ---------- Connexion ---------- */
+function openLogin() {
+  const root = document.getElementById('modalRoot');
+  root.classList.add('open');
+  root.setAttribute('aria-hidden', 'false');
+  root.innerHTML = `<div class="modal-backdrop" data-close></div>
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="btn sm ghost close" data-close type="button">${esc(t('close'))}</button>
+      <h2>${esc(t('login_title'))}</h2>
+      <form class="stack" id="loginForm">
+        <label>${esc(t('username'))}<input type="text" id="loginUser" autocomplete="username" required></label>
+        <label>${esc(t('password'))}<input type="password" id="loginPass" autocomplete="current-password" required></label>
+        <div class="row">
+          <button class="btn primary" type="submit">${esc(t('login'))}</button>
+          <button class="btn ghost" type="button" data-close>${esc(t('cancel'))}</button>
+        </div>
+      </form>
+    </div>`;
+  root.querySelectorAll('[data-close]').forEach((el) => { el.onclick = closeModal; });
+  document.getElementById('loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api('/auth/login', { method: 'POST', body: JSON.stringify({ username: document.getElementById('loginUser').value.trim(), password: document.getElementById('loginPass').value }) });
+      closeModal();
+      await loadMe();
+      renderHeader();
+      renderAccounts();
+      if (state.pendingReserve) {
+        const b = state.pendingReserve;
+        state.pendingReserve = null;
+        if (state.me && state.me.member) await reserve(b);
+      }
+    } catch (err) { errToast(err); }
+  };
+}
+async function logout() {
+  try { await api('/auth/logout', { method: 'POST' }); } catch {}
+  state.me = null;
+  renderHeader();
+  renderAccounts();
+}
+async function loadMe() {
+  try { state.me = await api('/portal/me'); }
+  catch (e) { state.me = null; }
+}
+
+/* ---------- Démarrage ---------- */
+document.getElementById('langSel').onchange = (e) => {
+  lang = e.target.value;
+  localStorage.setItem('portal_lang', lang);
+  applyLang();
+};
+document.getElementById('searchBtn').onclick = doSearch;
+document.getElementById('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
+document.getElementById('langFilter').onchange = doSearch;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('modalRoot').classList.contains('open')) closeModal(); });
+
+(async () => {
+  await loadMe();
+  applyLang();
+  await doSearch();
+})();
+</script>
+</body>
+</html>

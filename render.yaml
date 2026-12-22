@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: maktaba-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: maktaba-db
+          property: connectionString
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_DAYS
+        value: "7"
+      - key: COOKIE_SECURE
+        value: "true"
+      # Disque éphémère sur le plan gratuit : les couvertures sont perdues à chaque redéploiement
+      - key: COVER_DIR
+        value: /tmp/covers
+      # URL de la PWA sur Vercel, ex: https://maktaba.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+databases:
+  - name: maktaba-db
+    plan: free
+    databaseName: maktaba
+    user: maktaba
