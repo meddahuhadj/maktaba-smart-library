@@ -8,3 +8,6 @@ data/
 node_modules/
 .vercel/
 dist/
+
+.vercel
+.env*
